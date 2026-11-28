@@ -8,11 +8,11 @@ return {
         local lint = require("lint")
 
         lint.linters_by_ft = {
-            javascript = { "biomejs" },
-            typescript = { "eslint_d" },
-            javascriptreact = { "eslint_d" },
-            typescriptreact = { "eslint_d" },
-            astro = { "biomejs" },
+            javascript = { "oxlint" },
+            typescript = { "oxlint" },
+            javascriptreact = { "oxlint" },
+            typescriptreact = { "oxlint" },
+            astro = { "eslint" },
         }
 
         vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {

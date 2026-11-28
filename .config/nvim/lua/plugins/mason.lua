@@ -9,10 +9,9 @@ return {
         -- https://github.com/neovim/nvim-lspconfig/tree/master/lsp
         local lsp_servers = {
             "lua_ls",
-            "basedpyright",
+            "ty",
             "ruff",
             "gopls",
-            "ts_ls",
             "astro",
             "html",
             "tailwindcss",
@@ -26,11 +25,8 @@ return {
             "stylua",
             "gofumpt",
             "goimports",
-            "biome",
-            "prettier",
-            "prettierd",
+            "oxfmt",
             "oxlint",
-            "eslint_d",
             "hadolint",
             "shellcheck",
         }
@@ -38,6 +34,9 @@ return {
         require("mason-lspconfig").setup({
             ensure_installed = lsp_servers,
         })
+
+        -- TypeScript 7's tsc binary is the LSP and comes from the project's node_modules/, not Mason, so enable it explicitly.
+        vim.lsp.enable("tsc")
 
         local registry = require("mason-registry")
 
