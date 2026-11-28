@@ -1,10 +1,11 @@
 \.git
+\.jj
 \.gitignore
 
 ^/README.*
 ^/LICENSE.*
 ^/COPYING
 ^/Justfile
-^/AGENTS.md
+^/Brewfile
 
 .DS_Store

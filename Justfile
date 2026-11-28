@@ -4,89 +4,56 @@ home := env("HOME")
 help:
     @just --list --unsorted
 
-# Link dotfiles to home
+# Install packages from the Brewfile.
+brew:
+    brew bundle install --no-upgrade --file Brewfile
+
+# Link dotfiles into $HOME, folding app directories into whole-directory symlinks.
 link:
+    mkdir -p {{ home }}/.config
     stow -t {{ home }} .
 
-# Preview what link would do
-preview-link:
-    stow -t {{ home }} --no --verbose .
-
-# Unlink dotfiles from home
+# Remove the symlinks stow created.
 unlink:
     stow -t {{ home }} -D .
 
-# Restow (cleans stale symlinks)
-relink:
-    stow -t {{ home }} -R .
+# Show the working copy and the current stack from main to @.
+status:
+    jj status
+    jj log -r 'main::@'
 
-# Adopt existing files into repo
-adopt:
-    stow -t {{ home }} --adopt .
+# Best-effort: ambiguous changes and new lines stay in @; route those with `just squash-into <layer>`.
+# Move each change to the closest ancestor layer that last modified those lines.
+absorb:
+    jj absorb
 
-# Validate opencode config against its published schema
-validate-opencode:
-    sed '/^[[:space:]]*\/\//d' .config/opencode/opencode.jsonc | uvx check-jsonschema --schemafile https://opencode.ai/config.json -
+# Interactively route hunks from @ into a layer.
+squash-into layer:
+    jj squash -i --into {{ layer }}
 
-# Check shell syntax
-validate-shell:
+# Create a layer stacked on main and move @ on top of it.
+layer-new name:
+    jj new main -m "{{ name }} config"
+    jj bookmark create {{ name }}
+    jj new {{ name }}
+
+# Fetch all remotes, advance main, and restack layers on top of it.
+pull:
     #!/usr/bin/env bash
-
     set -euo pipefail
 
-    for f in .zshrc .zprofile .zshenv; do
-        zsh -n "$f"
-    done
+    jj git fetch --all-remotes
+    jj bookmark set main -r 'main@origin'
 
-# Dry-run stow against a clean target
-validate-stow:
-    stow -t "$(mktemp -d)" --no --verbose .
-
-# Run all validation checks
-validate: validate-opencode validate-shell validate-stow
-    @echo "✓ validate passed"
-
-# Sync fork with upstream and rebase local branch
-sync branch:
-    #!/usr/bin/env bash
-
-    set -euo pipefail
-
-    if ! git remote get-url upstream >/dev/null 2>&1; then
-        echo "sync is for forks with an upstream remote configured to https://github.com/timteeee/.dotfiles." >&2
-        echo "On a machine that only uses origin, pull from origin instead:" >&2
-        echo "  git pull --ff-only origin main" >&2
-        exit 1
+    if [[ -n "$(jj log --no-graph -r 'bookmarks() ~ main' -T 'commit_id')" ]]; then
+        jj rebase -s 'bookmarks() ~ main' -d main
     fi
 
-    current=$(git branch --show-current)
-
-    git fetch upstream
-    git checkout main
-    git merge --ff-only upstream/main
-    git push origin main
-
-    if git show-ref --verify --quiet refs/heads/{{ branch }}; then
-        git checkout {{ branch }}
-        git rebase main
-        git push --force-with-lease origin {{ branch }}
-    fi
-
-    git checkout "$current"
-    echo "✓ Synced"
-
-# Preview upstream changes before syncing
-preview-sync:
-    #!/usr/bin/env bash
-
-    set -euo pipefail
-
-    if ! git remote get-url upstream >/dev/null 2>&1; then
-        echo "preview-sync is for forks with an upstream remote configured to https://github.com/timteeee/.dotfiles." >&2
-        echo "On a machine that only uses origin, fetch origin instead:" >&2
-        echo "  git fetch origin && git log --oneline main..origin/main" >&2
-        exit 1
-    fi
-
-    git fetch upstream
-    git log --oneline main..upstream/main
+# Examples:
+#   just push
+#   just push work
+#   just push work work
+# Add a layer's remote first: jj git remote add work git@github.com:you/dotfiles-work.git
+# Push a layer bookmark to a remote (defaults: layer=main, remote=origin).
+push layer="main" remote="origin":
+    jj git push --bookmark {{ layer }} --remote {{ remote }}
