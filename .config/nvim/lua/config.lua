@@ -109,3 +109,21 @@ vim.diagnostic.config({
     underline = true,
     severity_sort = true,
 })
+
+-- Vim-aware pane navigation when running inside Rex.
+if vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= "" then
+    local function rex_navigate(wincmd, direction)
+        return function()
+            local win = vim.api.nvim_get_current_win()
+            vim.cmd.wincmd(wincmd)
+            if vim.api.nvim_get_current_win() == win then
+                vim.system({ "rex", "focus", direction })
+            end
+        end
+    end
+
+    vim.keymap.set("n", "<C-h>", rex_navigate("h", "left"), { desc = "Navigate left (nvim/Rex)" })
+    vim.keymap.set("n", "<C-j>", rex_navigate("j", "down"), { desc = "Navigate down (nvim/Rex)" })
+    vim.keymap.set("n", "<C-k>", rex_navigate("k", "up"), { desc = "Navigate up (nvim/Rex)" })
+    vim.keymap.set("n", "<C-l>", rex_navigate("l", "right"), { desc = "Navigate right (nvim/Rex)" })
+end
