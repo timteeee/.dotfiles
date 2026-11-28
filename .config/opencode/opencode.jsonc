@@ -1,110 +1,36 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "bash": {
-      // Default: anything not explicitly listed below prompts for approval.
-      // Grow this allowlist over time; prefer read-only commands.
-      "*": "ask",
+  "permissions": [
+    // --- destructive filesystem / system commands ---
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "chmod *", "effect": "ask" },
+    { "action": "shell", "resource": "chown *", "effect": "ask" },
+    { "action": "shell", "resource": "dd *", "effect": "ask" },
+    { "action": "shell", "resource": "diskutil *", "effect": "ask" },
+    { "action": "shell", "resource": "kill *", "effect": "ask" },
+    { "action": "shell", "resource": "killall *", "effect": "ask" },
+    { "action": "shell", "resource": "pkill *", "effect": "ask" },
 
-      // --- inspection ---
-      "ls *": "allow",
-      "stat *": "allow",
-      "file *": "allow",
-      "wc *": "allow",
-      "pwd *": "allow",
-      "dirname *": "allow",
-      "basename *": "allow",
-      "which *": "allow",
-      "cd *": "allow",
-      "readlink *": "allow",
-      "echo *": "allow",
+    // --- git push: allowed normally; force denied, force-with-lease asks ---
+    { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--force-with-lease*", "effect": "ask" },
+    { "action": "shell", "resource": "git push *--force-if-includes*", "effect": "ask" },
 
-      // --- reading files ---
-      "cat *": "allow",
-      "head *": "allow",
-      "tail *": "allow",
-      "less *": "allow",
-      "more *": "allow",
-      "bat *": "allow",
+    // --- destructive git / remote writes ---
+    { "action": "shell", "resource": "git reset *", "effect": "ask" },
+    { "action": "shell", "resource": "gh repo delete *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
 
-      // --- searching ---
-      "grep *": "allow",
-      "rg *": "allow",
-      "find *": "allow",
-      "fd *": "allow",
-
-      // --- text transforms (stdout only) ---
-      "sort *": "allow",
-      "uniq *": "allow",
-      "cut *": "allow",
-      "tr *": "allow",
-      "diff *": "allow",
-      "cmp *": "allow",
-      "jq *": "allow",
-      "sed *": "allow",
-
-      // --- git (intentionally allowed commands) ---
-      "git status *": "allow",
-      "git log *": "allow",
-      "git diff *": "allow",
-      "git show *": "allow",
-      "git blame *": "allow",
-      "git reflog *": "allow",
-      "git rev-parse *": "allow",
-      "git describe *": "allow",
-      "git ls-files *": "allow",
-      "git ls-tree *": "allow",
-      "git ls-remote *": "allow",
-      "git shortlog *": "allow",
-      "git merge-base *": "allow",
-      "git branch": "allow",
-      "git branch -a *": "allow",
-      "git branch -r *": "allow",
-      "git branch -vv *": "allow",
-      "git branch --list *": "allow",
-      "git branch --show-current *": "allow",
-      "git remote": "allow",
-      "git remote -v *": "allow",
-      "git config --list *": "allow",
-      "git config * --list*": "allow",
-      "git help *": "allow",
-      "git version": "allow",
-      "git bisect *": "allow",
-      "git checkout *": "allow",
-
-      // --- gh read-only commands ---
-      "gh * view": "allow",
-      "gh * list": "allow",
-      "gh * status": "allow",
-      "gh * search": "allow",
-
-      // --- just  ---
-      "just *": "allow",
-
-      // --- hunk ---
-      "hunk skill path": "allow",
-      "hunk session *": "allow",
-
-      // --- traps: dangerous forms of allowed commands (last-match wins) ---
-      "* | sh*": "ask",
-      "* | bash*": "ask",
-      "* | zsh*": "ask",
-      "* | fish*": "ask",
-      "* | dash*": "ask",
-      "find * -delete*": "ask",
-      "find * -exec*": "ask",
-      "find * -ok*": "ask",
-      "fd * --exec*": "ask",
-      "sed -i *": "ask",
-      "git bisect run *": "ask"
-    },
-    "external_directory": {
-      // Default: anything outside the workspace prompts.
-      "*": "ask",
-      // $DEV — all dev projects
-      "~/Developer/**": "allow",
-      // $DOTFILES — the dotfiles repo
-      "~/.dotfiles/**": "allow"
-    }
-  }
+    // --- sensitive paths: credential stores ---
+    { "action": "*", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "*", "resource": "~/Library/Keychains/*", "effect": "deny" },
+    { "action": "*", "resource": "~/.docker/config.json", "effect": "deny" },
+    { "action": "*", "resource": "~/.config/gh/*", "effect": "deny" },
+    { "action": "*", "resource": "~/.config/op/*", "effect": "deny" },
+    { "action": "*", "resource": "~/Library/Group Containers/*1password*", "effect": "deny" },
+    { "action": "*", "resource": "*.config/opencode/service.json", "effect": "deny" }
+  ]
 }
