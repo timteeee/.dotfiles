@@ -1,0 +1,22 @@
+# Zsh plugins managed by sheldon (https://sheldon.cli.rs).
+# Load order matters: zsh-vi-mode first, then fzf-tab, syntax-highlighting,
+# and zsh-autosuggestions last.
+# Run `sheldon lock --update` to pull newer plugin revisions.
+
+shell = "zsh"
+
+[plugins.zsh-vi-mode]
+github = "jeffreytse/zsh-vi-mode"
+use = ["zsh-vi-mode.plugin.zsh"]
+
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
+use = ["fzf-tab.zsh"]
+
+[plugins.zsh-syntax-highlighting]
+github = "zsh-users/zsh-syntax-highlighting"
+use = ["zsh-syntax-highlighting.zsh"]
+
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+use = ["zsh-autosuggestions.zsh"]

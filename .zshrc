@@ -27,11 +27,10 @@ else
     compinit
 fi
 
-# Case-insensitive matching, colored results, and fzf-tab preview.
-# zstyle declarations take effect whenever the completion system or 
+# Case-insensitive matching and fzf-tab preview.
+# zstyle declarations take effect whenever the completion system or
 # fzf-tab reads them, so order doesn't matter.
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
 zstyle ':fzf-tab:complete:cd:*' fzf --preview 'ls --color $realpath'
 
@@ -41,7 +40,7 @@ alias ls="ls --color"
 # ── Local Config ─────────────────────────────────────────────────────
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
-# ── ZVM (Zsh Vi Mode) ───────────────────────────────────────────────-
+# ── ZVM (Zsh Vi Mode) ────────────────────────────────────────────────
 # All ZVM config and hooks must be defined BEFORE sourcing the plugin.
 #
 # ZVM_INIT_MODE=sourcing makes ZVM initialize synchronously during
@@ -61,17 +60,7 @@ function zvm_after_init() {
 }
 
 # ── Plugins ──────────────────────────────────────────────────────────
-# Order matters:
-#   1. zsh-vi-mode first (takes over keymap; zvm_after_init fires here)
-#   2. fzf-tab (overrides default completion menu with fzf)
-#   3. zsh-syntax-highlighting (must come before autosuggestions so
-#      suggestions don't get syntax-highlighted incorrectly)
-#   4. zsh-autosuggestions last
-PLUGINDIR="$HOME/.zsh/plugins"
-source "$PLUGINDIR/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
-source "$PLUGINDIR/fzf-tab/fzf-tab.plugin.zsh"
-source "$PLUGINDIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-source "$PLUGINDIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+eval "$(sheldon source)"
 
 # ── FZF Settings ─────────────────────────────────────────────────────
 export FZF_DEFAULT_OPTS=" \
@@ -115,11 +104,6 @@ export _ZO_RESOLVE_SYMLINKS=1
 export _ZO_FZF_OPTS="$FZF_DEFAULT_OPTS"
 
 # ── Tool Initialization ─────────────────────────────────────────────
-# fnm: per-shell Node version management. Uses a unique multishell
-# path per session, so this MUST run in every shell (not .zprofile).
-eval "$(fnm env --use-on-cd)"
-
-eval "$(pyenv init --path)"
 eval "$(zoxide init zsh --cmd cd)"
 
 # Starship prompt — must be last so it can wrap any existing hooks.
