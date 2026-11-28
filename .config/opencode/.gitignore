@@ -1,5 +1,2 @@
-node_modules
-package.json
-package-lock.json
-bun.lock
-plugins
+# V2 service credentials written at runtime; contains the service password
+service.json
