@@ -1,5 +1,5 @@
 ---
-name: Dotfiles
+name: dotfiles
 description: Work with the stow-managed dotfiles repo and its jj layers when editing ~/.config or ~/.dotfiles — how files map to the repo, how to route and commit changes, and how to sync layers.
 ---
 

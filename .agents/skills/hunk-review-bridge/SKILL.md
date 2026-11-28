@@ -1,5 +1,5 @@
 ---
-name: Hunk Review Bridge
+name: hunk-review-bridge
 description: How to use the Hunk bridge extension. Use when opening Hunk or reviewing a diff in Hunk for the user.
 ---
 
