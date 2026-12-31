@@ -45,8 +45,8 @@ pull:
     jj git fetch --all-remotes
     jj bookmark set main -r 'main@origin'
 
-    if [[ -n "$(jj log --no-graph -r 'bookmarks() ~ main' -T 'commit_id')" ]]; then
-        jj rebase -s 'bookmarks() ~ main' -d main
+    if [[ -n "$(jj log --no-graph -r 'roots(main..bookmarks())' -T 'commit_id')" ]]; then
+        jj rebase -s 'roots(main..bookmarks())' -d main
     fi
 
 # Examples:
