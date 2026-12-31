@@ -14,3 +14,5 @@ brew "jq"
 brew "sheldon"
 brew "uv"
 brew "nub"
+
+cask "karabiner-elements"
