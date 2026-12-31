@@ -32,7 +32,7 @@ description: Work with the stow-managed dotfiles repo and its jj layers when edi
   `jj squash --from @ --into <layer> <paths...>`
   (`just squash-into <layer>` is the interactive human equivalent.)
 - Before handing off, inspect `just status` / `jj diff`; make sure changes are in the intended layer and `@` sits on top of it.
-- Describe changes as `area: summary`, e.g. `nvim: add LSP configs and project path helper`. Use `jj describe -m "..."` to update the current change's description.
+- Commit one thing at a time. If it affects one tool, use `<tool>: <message>`, e.g. `nvim: add LSP configs and project path helper`. If one cohesive change necessarily spans tools, keep it as one commit (rare) and prefix with the thing the commit does, e.g. `rex: migrate terminal config and add vim-aware pane navigation` (nvim + rex). Use `jj describe -m "..."` to update the current change's description.
 - Never commit secrets or runtime state.
 - Don't push or rewrite shared history unless the user asks.
 
