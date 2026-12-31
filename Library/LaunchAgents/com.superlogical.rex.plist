@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.superlogical.rex</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/rex</string>
+        <string>server</string>
+        <string>start</string>
+        <string>--tailscale</string>
+        <string>--tailscale-hostname</string>
+        <string>tims-mac-mini-rex</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
